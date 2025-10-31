@@ -1,0 +1,1 @@
+{"type": "tool", "name": "framework-arduinoespressif32", "version": "2.0.9", "spec": {"owner": "tasmota", "id": null, "name": "framework-arduinoespressif32", "requirements": null, "uri": "https://github.com/tasmota/arduino-esp32/releases/download/2.0.9.20230531/framework-arduinoespressif32.zip"}}
