@@ -277,7 +277,7 @@ static const char * auth_mode_str(int authmode)
     }
 	return ("UNKNOWN");
 }
-#endif
+#endif // ARDUHAL_LOG_LEVEL >= ARDUHAL_LOG_LEVEL_VERBOSE
 
 static char default_hostname[32] = {0,};
 static const char * get_esp_netif_hostname(){
@@ -1047,8 +1047,10 @@ esp_err_t WiFiGenericClass::_eventCallback(arduino_event_t *event)
     } else if(event->event_id == ARDUINO_EVENT_WIFI_STA_CONNECTED) {
         WiFiSTAClass::_setStatus(WL_IDLE_STATUS);
         setStatusBits(STA_CONNECTED_BIT);
+#if !ARDUINO_WIFI_DISABLE_IPV6
         if (getStatusBits() & WIFI_WANT_IP6_BIT)
             esp_netif_create_ip6_linklocal(esp_netifs[ESP_IF_WIFI_STA]);
+#endif
     } else if(event->event_id == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
         uint8_t reason = event->event_info.wifi_sta_disconnected.reason;
         // Reason 0 causes crash, use reason 1 (UNSPECIFIED) instead
@@ -1557,6 +1559,7 @@ static void wifi_dns_found_callback(const char *name, const ip_addr_t *ipaddr, v
  * @param ipaddr
  * @param callback_arg
  */
+#if !ARDUINO_WIFI_DISABLE_IPV6
 static void wifi_dns6_found_callback(const char *name, const ip_addr_t *ipaddr, void *callback_arg)
 {
     struct dns_api_msg *msg = (struct dns_api_msg *)callback_arg;
@@ -1569,6 +1572,7 @@ static void wifi_dns6_found_callback(const char *name, const ip_addr_t *ipaddr, 
     }
     xEventGroupSetBits(_arduino_event_group, WIFI_DNS_DONE_BIT);
 }
+#endif // !ARDUINO_WIFI_DISABLE_IPV6
 
 /**
  * Resolve the given hostname to an IP address.
@@ -1597,6 +1601,7 @@ int WiFiGenericClass::hostByName(const char* aHostname, IPAddress& aResult)
     return (uint32_t)aResult != 0;
 }
 
+#if !ARDUINO_WIFI_DISABLE_IPV6
 /**
  * Resolve the given hostname to an IP6 address.
  * @param aHostname     Name to be resolved
@@ -1627,6 +1632,14 @@ int WiFiGenericClass::hostByName6(const char* aHostname, ip_addr_t& aResult)
     setStatusBits(WIFI_DNS_IDLE_BIT);
     return (uint32_t)err == ERR_OK || (err == ERR_INPROGRESS && arg.result == 1);
 }
+#else
+int WiFiGenericClass::hostByName6(const char* aHostname, ip_addr_t& aResult)
+{
+    (void)aHostname;
+    memset(&aResult, 0, sizeof(aResult));
+    return 0;
+}
+#endif
 
 IPAddress WiFiGenericClass::calculateNetworkID(IPAddress ip, IPAddress subnet) {
 	IPAddress networkID;

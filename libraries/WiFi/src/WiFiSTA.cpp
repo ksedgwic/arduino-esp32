@@ -742,10 +742,14 @@ int8_t WiFiSTAClass::RSSI(void)
  */
 bool WiFiSTAClass::enableIpV6()
 {
+#if !ARDUINO_WIFI_DISABLE_IPV6
     if(WiFiGenericClass::getMode() == WIFI_MODE_NULL){
         return false;
     }
     return esp_netif_create_ip6_linklocal(get_esp_interface_netif(ESP_IF_WIFI_STA)) == ESP_OK;
+#else
+    return false;
+#endif
 }
 
 /**
@@ -754,11 +758,17 @@ bool WiFiSTAClass::enableIpV6()
  */
 bool WiFiSTAClass::IPv6(bool state)
 {
+#if !ARDUINO_WIFI_DISABLE_IPV6
    if (state)
        WiFiGenericClass::setStatusBits(WIFI_WANT_IP6_BIT);
    else
        WiFiGenericClass::clearStatusBits(WIFI_WANT_IP6_BIT);
    return true;
+#else
+   (void)state;
+   WiFiGenericClass::clearStatusBits(WIFI_WANT_IP6_BIT);
+   return false;
+#endif
 }
 
 /**
@@ -767,6 +777,7 @@ bool WiFiSTAClass::IPv6(bool state)
  */
 IPv6Address WiFiSTAClass::localIPv6()
 {
+#if !ARDUINO_WIFI_DISABLE_IPV6
 	esp_ip6_addr_t addr;
     if(WiFiGenericClass::getMode() == WIFI_MODE_NULL){
         return IPv6Address();
@@ -775,6 +786,9 @@ IPv6Address WiFiSTAClass::localIPv6()
         return IPv6Address();
     }
     return IPv6Address(addr.addr);
+#else
+    return IPv6Address();
+#endif
 }
 
 

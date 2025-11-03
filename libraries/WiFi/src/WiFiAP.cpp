@@ -385,10 +385,14 @@ bool WiFiAPClass::softAPsetHostname(const char * hostname)
  */
 bool WiFiAPClass::softAPenableIpV6()
 {
+#if !ARDUINO_WIFI_DISABLE_IPV6
     if(WiFiGenericClass::getMode() == WIFI_MODE_NULL){
         return false;
     }
     return esp_netif_create_ip6_linklocal(get_esp_interface_netif(ESP_IF_WIFI_AP)) == ESP_OK;
+#else
+    return false;
+#endif
 }
 
 /**
@@ -397,6 +401,7 @@ bool WiFiAPClass::softAPenableIpV6()
  */
 IPv6Address WiFiAPClass::softAPIPv6()
 {
+#if !ARDUINO_WIFI_DISABLE_IPV6
 	esp_ip6_addr_t addr;
     if(WiFiGenericClass::getMode() == WIFI_MODE_NULL){
         return IPv6Address();
@@ -405,4 +410,7 @@ IPv6Address WiFiAPClass::softAPIPv6()
         return IPv6Address();
     }
     return IPv6Address(addr.addr);
+#else
+    return IPv6Address();
+#endif
 }

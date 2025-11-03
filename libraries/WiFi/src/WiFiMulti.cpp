@@ -161,8 +161,12 @@ uint8_t WiFiMulti::run(uint32_t connectTimeout)
             log_i("[WIFI] Connecting BSSID: %02X:%02X:%02X:%02X:%02X:%02X SSID: %s Channel: %d (%d)", bestBSSID[0], bestBSSID[1], bestBSSID[2], bestBSSID[3], bestBSSID[4], bestBSSID[5], bestNetwork.ssid, bestChannel, bestNetworkDb);
 
             WiFi.begin(bestNetwork.ssid, bestNetwork.passphrase, bestChannel, bestBSSID);
+#if !ARDUINO_WIFI_DISABLE_IPV6
             if (ipv6_support == true)
                 WiFi.IPv6(true);
+#else
+            (void)ipv6_support;
+#endif
             status = WiFi.status();
 
             auto startTime = millis();
@@ -207,5 +211,10 @@ uint8_t WiFiMulti::run(uint32_t connectTimeout)
 }
 
 void WiFiMulti::IPv6(bool state) {
+#if !ARDUINO_WIFI_DISABLE_IPV6
     ipv6_support = state;
+#else
+    (void)state;
+    ipv6_support = false;
+#endif
 }

@@ -309,6 +309,7 @@ int WiFiClient::connect(const char *host, uint16_t port)
 
 int WiFiClient::connect(const char *host, uint16_t port, int32_t timeout_ms)
 {
+#if !ARDUINO_WIFI_DISABLE_IPV6
     if (WiFiGenericClass::getStatusBits() & WIFI_WANT_IP6_BIT) {
         ip_addr_t srv6;
         if(!WiFiGenericClass::hostByName6(host, srv6)){
@@ -322,6 +323,7 @@ int WiFiClient::connect(const char *host, uint16_t port, int32_t timeout_ms)
             return connect(ip, port, timeout_ms);
         }
     }
+#endif
     IPAddress srv((uint32_t)0);
     if(!WiFiGenericClass::hostByName(host, srv)){
         return 0;
@@ -670,4 +672,3 @@ int WiFiClient::fd() const
         return clientSocketHandle->fd();
     }
 }
-
